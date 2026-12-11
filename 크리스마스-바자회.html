@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>크리스마스 바자회</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            overflow-x: hidden;
+            background: #f5f5f5;
+            color: #333;
+            font-family: "Malgun Gothic", sans-serif;
+        }
+
+        .snow {
+            position: fixed;
+            top: -20px;
+            z-index: 999;
+            color: #ffffff;
+            pointer-events: none;
+            animation: snowfall linear infinite;
+        }
+
+        @keyframes snowfall {
+            from {
+                transform: translateY(-20px);
+            }
+            to {
+                transform: translateY(110vh);
+            }
+        }
+
+        .hero {
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #b71c1c, #1b5e20);
+            color: #ffffff;
+            text-align: center;
+        }
+
+        .logo {
+            margin-bottom: 20px;
+            font-size: 100px;
+        }
+
+        .hero h1 {
+            margin-bottom: 15px;
+            font-size: 60px;
+        }
+
+        .hero p {
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        #countdown {
+            margin-bottom: 30px;
+            color: #ffd700;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .btn {
+            display: inline-block;
+            margin: 5px;
+            padding: 15px 30px;
+            border-radius: 30px;
+            background: #ffd700;
+            color: #333;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        section {
+            padding: 80px 10%;
+        }
+
+        .section-title {
+            margin-bottom: 40px;
+            color: #c62828;
+            font-size: 36px;
+            text-align: center;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            padding: 25px;
+            border-radius: 15px;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .program {
+            margin-bottom: 15px;
+            padding: 20px;
+            border-left: 5px solid #c62828;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
+        footer {
+            padding: 40px;
+            background: #222;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 40px;
+            }
+
+            .logo {
+                font-size: 70px;
+            }
+
+            #countdown {
+                font-size: 20px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <div class="logo" aria-hidden="true">🎄</div>
+        <h1>크리스마스 바자회</h1>
+        <p>행복을 나누고 추억을 선물하는 특별한 크리스마스 축제</p>
+        <div id="countdown" aria-live="polite"></div>
+
+        <div>
+            <a href="#info" class="btn">행사 안내</a>
+            <a href="https://forms.gle/NJeGTFxpSz5D7uT58" target="_blank" rel="noopener noreferrer" class="btn">
+                온라인 신청
+            </a>
+        </div>
+    </header>
+
+    <section id="info">
+        <h2 class="section-title">행사 정보</h2>
+        <div class="cards">
+            <div class="card">
+                <h3>📅 행사일</h3>
+                <p>2026년 12월 24일</p>
+            </div>
+            <div class="card">
+                <h3>📍 행사 장소</h3>
+                <p>광주상공회의소</p>
+            </div>
+            <div class="card">
+                <h3>🎟 참가비</h3>
+                <p>무료</p>
+            </div>
+            <div class="card">
+                <h3>👨‍👩‍👧‍👦 참가 대상</h3>
+                <p>누구나 참여 가능</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="section-title">행사 소개</h2>
+        <div class="card">
+            크리스마스를 기념하는 특별 축제입니다.
+            다양한 공연과 이벤트를 통해 참가자 모두가 함께
+            즐기고 따뜻한 추억을 만들 수 있는 연말 행사입니다.
+        </div>
+    </section>
+
+    <section>
+        <h2 class="section-title">주요 프로그램</h2>
+        <div class="program">🎤 르센느 특별 공연</div>
+        <div class="program">🎁 선물 이벤트</div>
+        <div class="program">📸 크리스마스 포토존</div>
+        <div class="program">🎉 경품 추첨</div>
+        <div class="program">🎄 크리스마스 축하 이벤트</div>
+    </section>
+
+    <section>
+        <h2 class="section-title">온라인 참가 신청</h2>
+        <div class="card">
+            <p>아래 버튼을 눌러 참가 신청을 진행해 주세요.</p>
+            <br>
+            <a href="https://forms.gle/NJeGTFxpSz5D7uT58" target="_blank" rel="noopener noreferrer" class="btn">
+                📝 참가 신청하기
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <h3>🎄 크리스마스 바자회</h3>
+        <p>2026년 12월 24일 | 광주상공회의소</p>
+        <p>행복을 나누고 추억을 선물하는 특별한 크리스마스</p>
+    </footer>
+
+    <script>
+        function updateCountdown() {
+            const eventDate = new Date("2026-12-24T10:00:00+09:00").getTime();
+            const gap = eventDate - Date.now();
+            const countdown = document.getElementById("countdown");
+
+            if (gap <= 0) {
+                countdown.textContent = "🎉 오늘은 크리스마스 바자회입니다!";
+                return;
+            }
+
+            const days = Math.floor(gap / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((gap % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((gap % (1000 * 60 * 60)) / (1000 * 60));
+
+            countdown.textContent = `행사까지 ${days}일 ${hours}시간 ${minutes}분`;
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        for (let i = 0; i < 80; i++) {
+            const snow = document.createElement("div");
+            snow.className = "snow";
+            snow.textContent = "❄";
+            snow.style.left = `${Math.random() * 100}vw`;
+            snow.style.opacity = String(Math.random());
+            snow.style.fontSize = `${10 + Math.random() * 15}px`;
+            snow.style.animationDuration = `${5 + Math.random() * 8}s`;
+            document.body.appendChild(snow);
+        }
+    </script>
+</body>
+</html>
