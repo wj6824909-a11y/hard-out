@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오늘 저녁 뭐 먹지?</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 16px;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #eee5ff, #fff0dc);
+  color: #29243b;
+}
+main { max-width: 600px; margin: auto; }
+h1 { text-align: center; font-size: 25px; }
+.card {
+  background: white;
+  padding: 18px;
+  margin: 15px 0;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px #0001;
+}
+.wheel-wrap {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  margin: 30px auto 20px;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+}
+.pointer {
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: red;
+  font-size: 32px;
+  z-index: 2;
+}
+button, .map {
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+}
+button:disabled { opacity: .5; }
+#spin {
+  background: #ef643e;
+  width: 100%;
+  font-size: 18px;
+}
+#result {
+  text-align: center;
+  color: #673ab7;
+  font-size: 23px;
+  font-weight: bold;
+  margin: 18px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.map { display: block; }
+.naver { background: #087b35; }
+.google { background: #2563eb; }
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  background: #f3efff;
+  border-radius: 9px;
+}
+input[type=number] {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+}
+#share {
+  font-size: 22px;
+  font-weight: bold;
+  color: #673ab7;
+  margin-top: 15px;
+}
+small { color: #625c70; }
+</style>
+</head>
+<body>
+<main>
+<h1>🍽️ 오늘 저녁 뭐 먹지?</h1>
+
+<section class="card">
+  <div class="wheel-wrap">
+    <div class="pointer">▼</div>
+    <canvas id="wheel" width="600" height="600"></canvas>
+  </div>
+
+  <button id="spin" type="button">🎡 룰렛 돌리기</button>
+  <div id="result" aria-live="polite">오늘의 메뉴를 뽑아보세요!</div>
+
+  <h3>📍 지도 바로가기</h3>
+  <div class="grid">
+    <a class="map naver"
+       href="https://map.naver.com/p/"
+       target="_blank" rel="noopener noreferrer">
+      🟢 네이버 지도 ↗
+    </a>
+    <a class="map google"
+       href="https://www.google.co.kr/maps/?hl=ko"
+       target="_blank" rel="noopener noreferrer">
+      🔵 구글 지도 ↗
+    </a>
+  </div>
+</section>
+
+<section class="card">
+  <h3>🚫 이건 싫어! 메뉴 제외</h3>
+  <div id="checks" class="grid"></div>
+  <p id="count"></p>
+</section>
+
+<section class="card">
+  <h3>🔊 효과음 설정</h3>
+  <label>
+    <input type="checkbox" id="sound" checked>
+    회전 및 당첨 소리 켜기
+  </label>
+</section>
+
+<section class="card">
+  <h3>🕒 최근 당첨 결과 5개</h3>
+  <ol id="history">
+    <li>아직 결과가 없어요.</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h3>💰 식사비 1/N 계산기</h3>
+  <div class="grid">
+    <label>총 식사비 (원)
+      <input type="number" id="price" min="0" value="60000">
+    </label>
+    <label>인원 (명)
+      <input type="number" id="people" min="1" step="1" value="4">
+    </label>
+  </div>
+  <div id="share" aria-live="polite"></div>
+  <small>원 단위로 올림하여 계산합니다.</small>
+</section>
+</main>
+
+<script>
+const menus = ["치킨", "피자", "마라탕", "탕수육", "햄버거", "닭볶음탕"];
+const colors = ["#f16a68", "#39aaa8", "#e7b63e",
+                "#9471d2", "#299b73", "#ec8840"];
+
+const $ = id => document.getElementById(id);
+const canvas = $("wheel");
+const ctx = canvas.getContext("2d");
+
+let excluded = new Set();
+let history = [];
+let rotation = 0;
+let spinning = false;
+let audio = null;
+
+function activeMenus() {
+  return menus.filter(m => !excluded.has(m));
+}
+
+function drawWheel(list) {
+  ctx.clearRect(0, 0, 600, 600);
+  if (!list.length) return;
+
+  const step = Math.PI * 2 / list.length;
+
+  list.forEach((menu, i) => {
+    const start = -Math.PI / 2 + i * step;
+
+    ctx.beginPath();
+    ctx.moveTo(300, 300);
+    ctx.arc(300, 300, 282, start, start + step);
+    ctx.closePath();
+    ctx.fillStyle = colors[menus.indexOf(menu)];
+    ctx.fill();
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(300, 300);
+    ctx.rotate(start + step / 2);
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "bold 25px Arial";
+    ctx.shadowColor = "#0008";
+    ctx.shadowBlur = 4;
+    ctx.fillText(menu, 175, 0, 170);
+    ctx.restore();
+  });
+
+  ctx.beginPath();
+  ctx.arc(300, 300, 28, 0, Math.PI * 2);
+  ctx.fillStyle = "white";
+  ctx.fill();
+}
+
+function refresh() {
+  if (spinning) return;
+
+  const list = activeMenus();
+  canvas.style.transition = "none";
+  canvas.style.transform = "rotate(0deg)";
+  rotation = 0;
+
+  drawWheel(list);
+  $("spin").disabled = list.length === 0;
+  $("count").textContent = `남은 메뉴: ${list.length}개`;
+  $("result").textContent = list.length
+    ? "오늘의 메뉴를 뽑아보세요!"
+    : "메뉴를 하나 이상 남겨 주세요.";
+}
+
+menus.forEach(menu => {
+  const label = document.createElement("label");
+  label.className = "check";
+
+  const input = document.createElement("input");
+  input.type = "checkbox";
+
+  input.addEventListener("change", () => {
+    if (input.checked) excluded.add(menu);
+    else excluded.delete(menu);
+    refresh();
+  });
+
+  label.append(input, document.createTextNode(menu));
+  $("checks").append(label);
+});
+
+function tone(freq, time, duration) {
+  if (!audio) return;
+
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+
+  osc.frequency.setValueAtTime(freq, time);
+  gain.gain.setValueAtTime(0.0001, time);
+  gain.gain.exponentialRampToValueAtTime(0.07, time + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+  osc.start(time);
+  osc.stop(time + duration + 0.02);
+}
+
+function startSound() {
+  if (!$("sound").checked) return;
+
+  try {
+    audio = audio || new (
+      window.AudioContext || window.webkitAudioContext
+    )();
+    audio.resume();
+
+    for (let i = 0; i < 14; i++) {
+      tone(
+        [520, 660, 780, 980][i % 4],
+        audio.currentTime + i * 0.12,
+        0.11
+      );
+    }
+  } catch (e) {
+    console.warn("효과음을 재생할 수 없습니다.");
+  }
+}
+
+function endSound() {
+  if (!audio || !$("sound").checked) return;
+  tone(784, audio.currentTime, 0.18);
+  tone(1046, audio.currentTime + 0.2, 0.38);
+}
+
+$("spin").addEventListener("click", () => {
+  const list = activeMenus();
+  if (spinning || !list.length) return;
+
+  spinning = true;
+  $("spin").disabled = true;
+
+  document.querySelectorAll("#checks input").forEach(input => {
+    input.disabled = true;
+  });
+
+  $("result").textContent = "🎵 룰렛이 돌아가는 중...";
+  startSound();
+
+  const selected = Math.floor(Math.random() * list.length);
+  const step = 360 / list.length;
+
+  const target = (360 - (selected + 0.5) * step) % 360;
+  const adjustment = (target - rotation % 360 + 360) % 360;
+
+  rotation += 1800 + adjustment;
+
+  canvas.style.transition =
+    "transform 4s cubic-bezier(.17,.67,.2,1)";
+  canvas.style.transform = `rotate(${rotation}deg)`;
+
+  setTimeout(() => {
+    const chosen = list[selected];
+
+    $("result").textContent = `🎉 오늘 저녁은 ${chosen}!`;
+
+    history.unshift(chosen);
+    history = history.slice(0, 5);
+
+    $("history").replaceChildren();
+
+    history.forEach(menu => {
+      const li = document.createElement("li");
+      li.textContent = menu;
+      $("history").append(li);
+    });
+
+    endSound();
+    spinning = false;
+    $("spin").disabled = false;
+
+    document.querySelectorAll("#checks input").forEach(input => {
+      input.disabled = false;
+    });
+  }, 4000);
+});
+
+function calculate() {
+  const priceText = $("price").value.trim();
+  const peopleText = $("people").value.trim();
+  const price = Number(priceText);
+  const people = Number(peopleText);
+
+  if (
+    priceText === "" || peopleText === "" ||
+    !Number.isSafeInteger(price) || price < 0 || price > 1e12 ||
+    !Number.isSafeInteger(people) || people < 1 || people > 1e6
+  ) {
+    $("share").textContent = "올바른 금액과 인원을 입력하세요.";
+    return;
+  }
+
+  $("share").textContent =
+    `1인당 ${Math.ceil(price / people).toLocaleString("ko-KR")}원`;
+}
+
+$("price").addEventListener("input", calculate);
+$("people").addEventListener("input", calculate);
+
+refresh();
+calculate();
+</script>
+</body>
+</html>

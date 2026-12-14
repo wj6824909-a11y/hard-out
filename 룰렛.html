@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>저녁 메뉴 룰렛</title>
+
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+h1 {
+    color: white;
+}
+
+.roulette-wrap {
+    position: relative;
+}
+
+.pointer {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 40px;
+    color: #ff0000;
+    z-index: 10;
+}
+
+canvas {
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 20px rgba(0, 0, 0, .2);
+}
+
+button {
+    margin-top: 30px;
+    padding: 15px 35px;
+    font-size: 18px;
+    border: none;
+    background: #ff5722;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e64a19;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+#result {
+    margin-top: 20px;
+    color: white;
+    font-size: 28px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🍽️ 오늘 저녁 뭐 먹지?</h1>
+
+<div class="roulette-wrap">
+    <div class="pointer">▼</div>
+    <canvas id="wheel" width="500" height="500"></canvas>
+</div>
+
+<button id="spin-button" type="button">룰렛 돌리기</button>
+<div id="result" aria-live="polite"></div>
+
+<script>
+const menus = [
+    "치킨",
+    "피자",
+    "마라탕",
+    "탕수육",
+    "햄버거",
+    "닭볶음탕"
+];
+
+const colors = [
+    "#ff6b6b",
+    "#4ecdc4",
+    "#ffe66d",
+    "#6a4c93",
+    "#1a936f",
+    "#f3722c"
+];
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const spinButton = document.getElementById("spin-button");
+const result = document.getElementById("result");
+
+const centerX = 250;
+const centerY = 250;
+const radius = 230;
+const sectorAngle = 360 / menus.length;
+
+let currentAngle = 0;
+let isSpinning = false;
+
+function drawWheel() {
+    const angle = (Math.PI * 2) / menus.length;
+
+    for (let i = 0; i < menus.length; i++) {
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(
+            centerX,
+            centerY,
+            radius,
+            i * angle,
+            (i + 1) * angle
+        );
+        ctx.fillStyle = colors[i];
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(i * angle + angle / 2);
+        ctx.fillStyle = "white";
+        ctx.font = "bold 22px Arial";
+        ctx.textAlign = "right";
+        ctx.fillText(menus[i], radius - 40, 10);
+        ctx.restore();
+    }
+
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, 40, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+}
+
+drawWheel();
+
+function spin() {
+    if (isSpinning) {
+        return;
+    }
+
+    isSpinning = true;
+    spinButton.disabled = true;
+    result.textContent = "";
+
+    const selected = Math.floor(Math.random() * menus.length);
+    const selectedSectorCenter =
+        selected * sectorAngle + sectorAngle / 2;
+
+    const targetAngle = 270 - selectedSectorCenter;
+    const currentRotation =
+        ((currentAngle % 360) + 360) % 360;
+    const adjustment =
+        (targetAngle - currentRotation + 360) % 360;
+
+    currentAngle += 1800 + adjustment;
+
+    canvas.style.transition =
+        "transform 4s cubic-bezier(.17,.67,.2,1)";
+    canvas.style.transform =
+        `rotate(${currentAngle}deg)`;
+
+    window.setTimeout(() => {
+        result.innerHTML =
+            `🎉 오늘 저녁은 <br>${menus[selected]}!`;
+        isSpinning = false;
+        spinButton.disabled = false;
+    }, 4000);
+}
+
+spinButton.addEventListener("click", spin);
+</script>
+
+</body>
+</html>
