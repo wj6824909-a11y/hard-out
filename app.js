@@ -1,9 +1,9 @@
 const productList = document.querySelector("#product-list");
 const cartCount = document.querySelector("#cart-count");
 const productImages = {
-  P01: "./assets/mug.jpg",
-  P02: "./assets/eco-bag.jpg",
-  P03: "./assets/notebook.jpg",
+  P01: "./image/mug.jpg",
+  P02: "./image/eco-bag.jpg",
+  P03: "./image/notebook.jpg",
 };
 
 function formatPrice(price) {
