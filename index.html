@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f6f1">
+    <title>바람상점 | 매일 곁에 두는 물건</title>
+    <link rel="preload" as="image" href="./assets/mug.jpg">
+    <link rel="preload" as="image" href="./assets/eco-bag.jpg">
+    <link rel="preload" as="image" href="./assets/notebook.jpg">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="바람상점 홈">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <h1>바람상점</h1>
+      </a>
+      <p class="header-note">천천히 골라 오래 쓰는 물건</p>
+      <div class="cart" aria-live="polite">
+        <span class="cart-icon" aria-hidden="true">♡</span>
+        <span>장바구니</span>
+        <span class="cart-count" id="cart-count">0</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">A LITTLE SHOP FOR EVERYDAY</p>
+          <h2 id="hero-title">일상에 작은<br><span>바람을 더해요.</span></h2>
+          <p class="hero-description">매일 쓰는 물건일수록, 나다운 것을 고르는 기쁨.</p>
+          <a class="hero-link" href="#products">상품 둘러보기 <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="sun"></span>
+          <span class="hill hill-back"></span>
+          <span class="hill hill-front"></span>
+          <span class="hero-flower">✳</span>
+          <span class="hero-caption">take it<br>slowly</span>
+        </div>
+        <span class="hero-index" aria-hidden="true">01 / 03</span>
+      </section>
+
+      <section class="products-section" id="products" aria-labelledby="products-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">OUR PICKS</p>
+            <h2 id="products-title">오늘의 물건</h2>
+          </div>
+          <p class="section-note">곁에 두고 싶은 세 가지</p>
+        </div>
+        <div class="product-grid" id="product-list" aria-live="polite">
+          <p class="loading-message">상품을 불러오고 있어요...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="#">바람상점</a>
+      <p>좋은 물건과 함께, 가벼운 하루를.</p>
+      <span>© 2026 BARAm STORE</span>
+    </footer>
+  </body>
+</html>
