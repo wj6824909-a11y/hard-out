@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PIXEL ADVENTURE RPG</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main>
+        <h1>⚔️ PIXEL ADVENTURE RPG</h1>
+        <p class="subtitle">FOREST OF THE ANCIENT GUARDIAN</p>
+
+        <div class="game-container">
+            <canvas id="game" width="800" height="500"></canvas>
+        </div>
+
+        <div id="status">게임 시작 버튼을 눌러주세요.</div>
+
+                <button id="startBtn" type="button">
+            🎮 게임 시작 / 다시 시작
+        </button>
+
+        <section class="controls">
+            <h2>🎮 조작 방법</h2>
+            <p>WASD / 방향키 : 이동</p>
+            <p>SPACE : 검 공격</p>
+            <p>Q : 회전 베기</p>
+            <p>E : 화염구</p>
+            <p>R : 회복 마법</p>
+            <p>F : 회복 포션</p>
+            <p>Shift : 방어 (피해 70% 감소, 이동 속도 50%)</p>
+        </section>
+    </main>
+
+    <script src="game.js"></script>
+</body>
+</html>
